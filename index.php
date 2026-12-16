@@ -6,18 +6,16 @@ $connect =mysqli_connect("localhost","root","","myscanner");
 //     echo "<script>alert('Database Faild');</script>";
 // }
 
-if(isset($_POST['text'])){
-    $text = $_POST['text'];
+if(isset($_POST['text']) && is_string($_POST['text']) && trim($_POST['text']) !== ''){
+    $text = trim($_POST['text']);
 
-    $insert = "INSERT INTO student_scanner (student_id, time) VALUES ('$text', NOW())";
+    $stmt = mysqli_prepare($connect, "INSERT INTO student_scanner (student_id, time) VALUES (?, NOW())");
+    mysqli_stmt_bind_param($stmt, 's', $text);
+    mysqli_stmt_execute($stmt);
 
-    $query = mysqli_query($connect,$insert);
-    // if($query){
-    //     echo "<script>alert('Database Save');</script>";
-    // }else{
-    //     echo "<script>alert('Database Faild');</script>";
-    // }
-
+    // Redirect so that refreshing the page does not record the scan again.
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
+    exit;
 }
 
 
@@ -84,8 +82,8 @@ if(isset($_POST['text'])){
 
                             <tr>
                                 <td><?php echo $i?></td>
-                                <td><?php echo $row['student_id']?></td>
-                                <td><?php echo $row['time']?></td>
+                                <td><?php echo htmlspecialchars($row['student_id'])?></td>
+                                <td><?php echo htmlspecialchars($row['time'])?></td>
                             </tr>
                         <?php $i++;}?>
                     
